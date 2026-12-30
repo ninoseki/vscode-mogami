@@ -8,6 +8,12 @@ A VS Code extension for checking the latest version of each dependency.
 
 ![img](https://raw.githubusercontent.com/ninoseki/vscode-mogami/main/screenshots/1.png)
 
+## Installation
+
+Install from the [VS Marketplace](https://marketplace.visualstudio.com/items?itemName=ninoseki.vscode-mogami).
+
+Alternatively, download `.vsix` from [Releases](https://github.com/ninoseki/vscode-mogami/releases) and install it manually (see [Install from a VSIX](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix)).
+
 ## Supported Formats
 
 - Python:
