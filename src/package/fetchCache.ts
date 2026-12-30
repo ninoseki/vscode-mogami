@@ -19,7 +19,11 @@ export async function cachedFetch(
   })
 
   if (!response.ok) {
-    throw new HttpError(response.status, `HTTP ${response.status}: ${response.statusText}`)
+    throw new HttpError(
+      response.status,
+      `HTTP ${response.status}: ${response.statusText}`,
+      Object.fromEntries(response.headers.entries()),
+    )
   }
 
   // Always use DEFAULT_TTL regardless of Cache-Control/Expires headers.

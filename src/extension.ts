@@ -1,12 +1,13 @@
 import * as vscode from 'vscode'
 
+import { registerGitHubAuthCommands } from '@/auth/github'
 import { CodeLensManager } from '@/codeLens/codeLensManager'
 import { ExtID } from '@/constants'
 import { HoverManager } from '@/hover/hoverManager'
 import { PackageResultsStore } from '@/project/packageResultsStore'
 
 import { OnClearCache } from './events/onCacheClear'
-import { registerDeleteTokenCommand, registerSetTokenCommand } from './secrets'
+import { OnGitHubSessionChange } from './events/onGitHubSessionChange'
 
 export async function activate(context: vscode.ExtensionContext) {
   const store = new PackageResultsStore()
@@ -16,7 +17,6 @@ export async function activate(context: vscode.ExtensionContext) {
         store.clear()
       }
     }),
-    context.secrets.onDidChange(() => store.clear()),
   )
 
   const codeLensManager = new CodeLensManager(store)
@@ -27,8 +27,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
   new OnClearCache(codeLensManager.codeLensProviders, hoverLensManager.hoverProviders, store)
 
-  registerSetTokenCommand(context)
-  registerDeleteTokenCommand(context)
+  registerGitHubAuthCommands(context)
+  context.subscriptions.push(new OnGitHubSessionChange(codeLensManager.codeLensProviders, store))
 }
 
 export function deactivate() {}

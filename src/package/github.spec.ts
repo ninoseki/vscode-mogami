@@ -1,3 +1,5 @@
+import { isGitHubAuthError } from '@/auth/githubAuthError'
+
 import { clearCache } from './cache'
 import { GitHubClient } from './github'
 
@@ -169,4 +171,39 @@ describe('GitHubClient', () => {
       'https://api.github.com/repos/actions/cache/commits/v5.0.5',
     )
   })
+
+  it('sends the token as a bearer header', async () => {
+    const fetchMock = mockFetchSequence(
+      [{ tag_name: 'v4', prerelease: false }],
+      [{ name: 'v4', commit: { sha: 'abc123' } }],
+    )
+
+    await new GitHubClient(undefined, { token: 'gho_xxx' }).resolve({ name: 'actions/checkout' })
+
+    const [, init] = fetchMock.mock.calls[0]
+    expect((init!.headers as Headers).get('authorization')).toBe('Bearer gho_xxx')
+  })
+
+  it.each([
+    ['gho_xxx', 401, {}, 'expired'],
+    [undefined, 403, { 'x-ratelimit-remaining': '0' }, 'rateLimited'],
+  ] as const)(
+    'turns HTTP errors into GitHub auth errors (token: %s, status: %i)',
+    async (token, status, headers, issue) => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>().mockResolvedValue({
+          ok: false,
+          status,
+          statusText: String(status),
+          headers: new Headers(headers),
+        } as Response),
+      )
+
+      const got = await new GitHubClient(undefined, { token })
+        .resolve({ name: 'actions/checkout' })
+        .catch((e: unknown) => e)
+      expect(isGitHubAuthError(got) && got.issue).toBe(issue)
+    },
+  )
 })

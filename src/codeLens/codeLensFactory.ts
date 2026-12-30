@@ -1,6 +1,7 @@
 import { Result } from 'neverthrow'
 import * as vscode from 'vscode'
 
+import { notifyGitHubAuthIssues } from '@/auth/github'
 import { ProjectService } from '@/project'
 import type { PackageResults } from '@/project/packageResultsStore'
 import type { DependencyType, PackageType } from '@/schemas'
@@ -67,6 +68,7 @@ export function createCodeLenses(
   service: ProjectService,
   results: PackageResults,
 ): SuggestionCodeLens[] {
+  notifyGitHubAuthIssues(results.filter((r) => r.isErr()).map((r) => r.error))
   return service.dependencies
     .map(([dependency, range], index) => {
       const pkgResult = results[index]
