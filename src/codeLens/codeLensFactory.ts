@@ -1,6 +1,7 @@
 import { Result } from 'neverthrow'
 import * as vscode from 'vscode'
 
+import { notifyGitHubAuthIssues } from '@/auth/github'
 import { ProjectService } from '@/project'
 import type { DependencyType, PackageType } from '@/schemas'
 
@@ -68,6 +69,7 @@ export async function createCodeLenses(
 ): Promise<SuggestionCodeLens[]> {
   // get packages in bulk and create code lenses based on the results
   const results = await service.getAllPackageResults({ concurrency })
+  notifyGitHubAuthIssues(results.filter((r) => r.isErr()).map((r) => r.error))
   return service.dependencies
     .map(([dependency, range], index) => {
       const pkgResult = results[index]

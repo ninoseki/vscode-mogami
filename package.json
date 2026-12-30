@@ -111,13 +111,13 @@
         "category": "Mogami"
       },
       {
-        "command": "vscode-mogami.setGitHubPersonalAccessToken",
-        "title": "Set GitHub Personal Access Token",
+        "command": "vscode-mogami.signInToGitHub",
+        "title": "Sign in to GitHub",
         "category": "Mogami"
       },
       {
-        "command": "vscode-mogami.deleteGitHubPersonalAccessToken",
-        "title": "Delete GitHub Personal Access Token",
+        "command": "vscode-mogami.reauthenticateGitHub",
+        "title": "Re-authenticate with GitHub",
         "category": "Mogami"
       }
     ],
@@ -207,14 +207,6 @@
           "type": "boolean",
           "default": false,
           "description": "Whether to show a prerelease version or not."
-        },
-        "vscode-mogami.gitHubPersonalAccessToken": {
-          "type": [
-            "null",
-            "string"
-          ],
-          "default": null,
-          "description": "GitHub PAT for interacting with GitHub REST API."
         }
       }
     }

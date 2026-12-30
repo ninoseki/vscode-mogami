@@ -1,5 +1,6 @@
 import z from 'zod'
 
+import { toGitHubError } from '@/auth/githubAuthError'
 import { DependencyType, PackageType } from '@/schemas'
 import { urlJoin } from '@/utils'
 import { compare } from '@/versioning/utils'
@@ -36,25 +37,26 @@ interface GitHubRepoType {
 }
 
 export class GitHubClient extends AbstractPackageClient<GitHubRepoType> {
-  private gitHubPersonalAccessToken: string | undefined = undefined
+  private token: string | undefined = undefined
 
-  constructor(
-    privateSource?: string,
-    {
-      gitHubPersonalAccessToken,
-    }: {
-      gitHubPersonalAccessToken?: string
-    } = {},
-  ) {
+  constructor(privateSource?: string, { token }: { token?: string } = {}) {
     super('https://api.github.com', privateSource)
-    this.gitHubPersonalAccessToken = gitHubPersonalAccessToken
+    this.token = token
   }
 
   private get headers(): Record<string, string> {
-    if (!this.gitHubPersonalAccessToken) {
+    if (!this.token) {
       return {}
     }
-    return { authorization: `Bearer ${this.gitHubPersonalAccessToken}` }
+    return { authorization: `Bearer ${this.token}` }
+  }
+
+  private async fetchGitHub(url: string): Promise<unknown> {
+    try {
+      return await this.fetchJson(url, { headers: this.headers })
+    } catch (err) {
+      throw toGitHubError(err, { authenticated: this.token !== undefined })
+    }
   }
 
   async get(name: string): Promise<GitHubRepoType> {
@@ -109,24 +111,20 @@ export class GitHubClient extends AbstractPackageClient<GitHubRepoType> {
   }
 
   private async getReleases(repo: string): Promise<GitHubReleaseType[]> {
-    const data = await this.fetchJson(urlJoin(this.source.toString(), 'repos', repo, 'releases'), {
-      headers: this.headers,
-    })
+    const data = await this.fetchGitHub(urlJoin(this.source.toString(), 'repos', repo, 'releases'))
     return GitHubReleasesSchema.parse(data)
   }
 
   private async getTags(repo: string): Promise<GitHubTagType[]> {
-    const data = await this.fetchJson(
+    const data = await this.fetchGitHub(
       urlJoin(this.source.toString(), 'repos', repo, 'tags') + '?per_page=100',
-      { headers: this.headers },
     )
     return GitHubTagsSchema.parse(data)
   }
 
   private async getCommit(repo: string, tagName: string) {
-    const data = await this.fetchJson(
+    const data = await this.fetchGitHub(
       urlJoin(this.source.toString(), 'repos', repo, 'commits', tagName),
-      { headers: this.headers },
     )
     return GitHubCommitSchema.parse(data)
   }

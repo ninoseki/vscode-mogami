@@ -3,6 +3,7 @@ import { ResultAsync } from 'neverthrow'
 import pmap from 'p-map'
 import vscode from 'vscode'
 
+import { getGitHubToken } from '@/auth/github'
 import { Logger } from '@/logger'
 import { AnacondaClient } from '@/package/anaconda'
 import { DockerClient } from '@/package/docker'
@@ -20,7 +21,6 @@ import type {
   SatisfiesFnType,
   validateRangeFnType,
 } from '@/schemas'
-import { getGitHubPersonalAccessToken } from '@/secrets'
 import { satisfies as gemSatisfies } from '@/versioning/gem'
 import {
   isValidSpecifier as pypiIsValidSpecifier,
@@ -124,10 +124,7 @@ const parsers: Record<ProjectFormatType, (doc: vscode.TextDocument) => ProjectTy
   shards: shards.parseProject,
 }
 
-async function createClient(
-  context: vscode.ExtensionContext,
-  project: ProjectType,
-): Promise<PackageClientType> {
+async function createClient(project: ProjectType): Promise<PackageClientType> {
   if (project.format === 'dockerfile' || project.format === 'docker-compose') {
     return new DockerClient(project.source)
   }
@@ -148,17 +145,9 @@ async function createClient(
     return new PyPIClient(project.source)
   }
 
-  const gitHubPersonalAccessToken = await getGitHubPersonalAccessToken(context)
-  if (project.format === 'github-actions-workflow') {
-    return new GitHubClient(project.source, {
-      gitHubPersonalAccessToken,
-    })
-  }
-
-  // shards and pre-commit configs
-  return new GitHubClient(project.source, {
-    gitHubPersonalAccessToken,
-  })
+  // GitHub Actions workflows, shards and pre-commit configs
+  const token = await getGitHubToken()
+  return new GitHubClient(project.source, { token })
 }
 
 export class ProjectService {
@@ -190,7 +179,7 @@ export class ProjectService {
 
   private async getClient(): Promise<PackageClientType> {
     if (!this.client) {
-      this.client = await createClient(this.context, this.project)
+      this.client = await createClient(this.project)
     }
     return this.client
   }

@@ -3,7 +3,13 @@
 import { Result } from 'neverthrow'
 import semver from 'semver'
 
-import { OnBumpDependencyClickCommand, OnUpdateDependencyClickCommand } from '@/constants'
+import { type GitHubAuthError, isGitHubAuthError } from '@/auth/githubAuthError'
+import {
+  OnBumpDependencyClickCommand,
+  OnUpdateDependencyClickCommand,
+  ReauthenticateGitHubCommand,
+  SignInToGitHubCommand,
+} from '@/constants'
 import { isHttpError } from '@/httpError'
 import type { DependencyType, PackageType, SatisfiesFnType, validateRangeFnType } from '@/schemas'
 import { compare, eq, maxSatisfying, removeLeading } from '@/versioning/utils'
@@ -14,7 +20,24 @@ export interface PackageSuggestion {
   replaceable?: boolean
 }
 
+function createGitHubAuthErrorSuggestion(err: GitHubAuthError): PackageSuggestion {
+  if (err.issue === 'expired') {
+    return {
+      title: `🔴 GitHub token rejected, click to re-authenticate`,
+      command: ReauthenticateGitHubCommand,
+    }
+  }
+  return {
+    title: `🔴 GitHub rate limit exceeded, click to sign in`,
+    command: SignInToGitHubCommand,
+  }
+}
+
 function createErrorSuggestion(err: unknown): PackageSuggestion {
+  if (isGitHubAuthError(err)) {
+    return createGitHubAuthErrorSuggestion(err)
+  }
+
   const symbol = '🔴'
   const message: string = (() => {
     if (isHttpError(err)) {
@@ -27,6 +50,8 @@ function createErrorSuggestion(err: unknown): PackageSuggestion {
           return `403 forbidden`
         case 404:
           return `package not found`
+        case 429:
+          return `429 too many requests`
         case 500:
           return `internal server error`
       }

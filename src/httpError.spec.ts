@@ -7,6 +7,12 @@ describe('HttpError', () => {
     expect(err.message).toBe('not found')
     expect(err.response.status).toBe(404)
     expect(err).toBeInstanceOf(Error)
+    expect(err.response.headers).toEqual({})
+  })
+
+  it('keeps response headers', () => {
+    const err = new HttpError(403, 'forbidden', { 'x-ratelimit-remaining': '0' })
+    expect(err.response.headers).toEqual({ 'x-ratelimit-remaining': '0' })
   })
 })
 

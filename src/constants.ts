@@ -55,7 +55,16 @@ export const showPrerelease = 'showPrerelease'
 export const DisableHoverKey = 'disableHover'
 export const DisableCodeLensKey = 'disableCodeLens'
 
-export const GitHubPersonalAccessTokenKey = 'gitHubPersonalAccessToken'
+export const GitHubAuthProviderId = 'github'
+// An empty list would match any stored GitHub session (whatever extension created it),
+// so ask for one explicit, read-only scope to get a session of Mogami's own.
+export const GitHubAuthScopes: readonly string[] = ['read:user']
+
+export const SignInToGitHubKey = 'signInToGitHub'
+export const SignInToGitHubCommand = `${ExtID}.${SignInToGitHubKey}`
+
+export const ReauthenticateGitHubKey = 'reauthenticateGitHub'
+export const ReauthenticateGitHubCommand = `${ExtID}.${ReauthenticateGitHubKey}`
 
 export const OnClearCacheKey = 'clearCache'
 export const OnClearCacheCommand = `${ExtID}.${OnClearCacheKey}`
