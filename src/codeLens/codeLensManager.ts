@@ -61,15 +61,7 @@ export class CodeLensManager implements ExtensionComponent {
       .filter(([projectFormat]) => !disabled.has(projectFormat))
       .map(([projectFormat, selector]) => {
         const name = `${projectFormat}-CodeLensProvider`
-        return new CodeLensProvider(
-          context,
-          selector,
-          projectFormat,
-          concurrency,
-          state,
-          this.store,
-          name,
-        )
+        return new CodeLensProvider(selector, projectFormat, concurrency, state, this.store, name)
       })
 
     providers.forEach((provider) => provider.activate(context))
