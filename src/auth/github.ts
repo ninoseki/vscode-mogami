@@ -15,12 +15,7 @@ export async function getGitHubToken(): Promise<string | undefined> {
     const session = await vscode.authentication.getSession(GitHubAuthProviderId, GitHubAuthScopes, {
       silent: true,
     })
-    if (!session) {
-      Logger.debug('GitHub session: none (anonymous requests)')
-      return undefined
-    }
-    Logger.debug(`GitHub session: signed in as ${session.account.label}`)
-    return session.accessToken
+    return session?.accessToken
   } catch (err) {
     // e.g. the GitHub authentication provider is not available (some remote setups)
     Logger.debug(`Failed to get a GitHub session: ${err}`)
