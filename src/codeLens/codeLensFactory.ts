@@ -2,6 +2,7 @@ import { Result } from 'neverthrow'
 import * as vscode from 'vscode'
 
 import { ProjectService } from '@/project'
+import type { PackageResults } from '@/project/packageResultsStore'
 import type { DependencyType, PackageType } from '@/schemas'
 
 import { SuggestionCodeLens } from './suggestionCodeLens'
@@ -61,13 +62,11 @@ function createCodeLens({
   return codeLens
 }
 
-export async function createCodeLenses(
+export function createCodeLenses(
   document: vscode.TextDocument,
   service: ProjectService,
-  { concurrency }: { concurrency: number },
-): Promise<SuggestionCodeLens[]> {
-  // get packages in bulk and create code lenses based on the results
-  const results = await service.getAllPackageResults({ concurrency })
+  results: PackageResults,
+): SuggestionCodeLens[] {
   return service.dependencies
     .map(([dependency, range], index) => {
       const pkgResult = results[index]

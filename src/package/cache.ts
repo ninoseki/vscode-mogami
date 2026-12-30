@@ -1,6 +1,6 @@
 import { TTLCache } from '@isaacs/ttlcache'
 
-const DEFAULT_TTL = 1000 * 60 * 5 // 5 minutes
+export const DEFAULT_TTL = 1000 * 60 * 5 // 5 minutes
 const MAX_CACHE_SIZE = 2048
 
 export const cache = new TTLCache<string, NonNullable<unknown>>({
