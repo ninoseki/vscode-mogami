@@ -157,7 +157,6 @@ export class ProjectService {
   private client: PackageClientType | undefined
 
   constructor(
-    private context: vscode.ExtensionContext,
     private project: ProjectType,
     public dependencies: [DependencyType, vscode.Range][],
   ) {
@@ -213,10 +212,7 @@ export class ProjectParser {
     ttl: Infinity,
   })
 
-  constructor(
-    private context: vscode.ExtensionContext,
-    public projectFormatType: ProjectFormatType,
-  ) {}
+  constructor(public projectFormatType: ProjectFormatType) {}
 
   public parse(document: vscode.TextDocument): ProjectService {
     const project = this.getOrParse(document)
@@ -231,7 +227,7 @@ export class ProjectParser {
       ([dependency, range]) => [dependency, new vscode.Range(...range)],
     )
 
-    return new ProjectService(this.context, project, dependencies)
+    return new ProjectService(project, dependencies)
   }
 
   private getOrParse(document: vscode.TextDocument): ProjectType {

@@ -21,7 +21,6 @@ export class CodeLensProvider implements vscode.CodeLensProvider, ExtensionCompo
   private configListener: vscode.Disposable
 
   constructor(
-    private context: vscode.ExtensionContext,
     private selector: Selector,
     private projectFormat: ProjectFormatType,
     private concurrency: number,
@@ -43,7 +42,7 @@ export class CodeLensProvider implements vscode.CodeLensProvider, ExtensionCompo
     if (this.projectParser) {
       return this.projectParser
     }
-    this.projectParser = new ProjectParser(this.context, this.projectFormat)
+    this.projectParser = new ProjectParser(this.projectFormat)
     return this.projectParser
   }
 

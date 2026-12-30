@@ -33,10 +33,7 @@ export class HoverManager implements ExtensionComponent {
     const disabled = new Set(getDisabledHoverFormats())
     const providers = Array.from(projectFormatToSelector)
       .filter(([projectFormat]) => !disabled.has(projectFormat))
-      .map(
-        ([projectFormat, selector]) =>
-          new HoverProvider(context, selector, projectFormat, this.store),
-      )
+      .map(([projectFormat, selector]) => new HoverProvider(selector, projectFormat, this.store))
 
     providers.forEach((provider) => provider.activate(context))
     this.hoverProviders.push(...providers)

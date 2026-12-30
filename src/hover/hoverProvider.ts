@@ -16,7 +16,6 @@ export class HoverProvider implements vscode.HoverProvider, ExtensionComponent {
   private configListener: vscode.Disposable
 
   constructor(
-    private context: vscode.ExtensionContext,
     private selector: Selector,
     private projectFormat: ProjectFormatType,
     private store: PackageResultsStore,
@@ -30,7 +29,7 @@ export class HoverProvider implements vscode.HoverProvider, ExtensionComponent {
     if (this.projectParser) {
       return this.projectParser
     }
-    this.projectParser = new ProjectParser(this.context, this.projectFormat)
+    this.projectParser = new ProjectParser(this.projectFormat)
     return this.projectParser
   }
 
