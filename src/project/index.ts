@@ -169,12 +169,13 @@ export class ProjectService {
 
   public getDependencyByPosition(
     position: vscode.Position,
-  ): [DependencyType, vscode.Range] | undefined {
-    for (const [dependency, range] of this.dependencies) {
-      if (range.contains(position)) {
-        return [dependency, range]
-      }
+  ): { index: number; dependency: DependencyType; range: vscode.Range } | undefined {
+    const index = this.dependencies.findIndex(([, range]) => range.contains(position))
+    if (index === -1) {
+      return undefined
     }
+    const [dependency, range] = this.dependencies[index]
+    return { index, dependency, range }
   }
 
   private async getClient(): Promise<PackageClientType> {

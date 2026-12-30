@@ -3,11 +3,15 @@ import * as vscode from 'vscode'
 import { resetGitHubAuthNotifications } from '@/auth/github'
 import { CodeLensProvider } from '@/codeLens/codeLensProvider'
 import { GitHubAuthProviderId } from '@/constants'
+import { PackageResultsStore } from '@/project/packageResultsStore'
 
 export class OnGitHubSessionChange {
   disposable: vscode.Disposable
 
-  constructor(private codeLensProviders: CodeLensProvider[]) {
+  constructor(
+    private codeLensProviders: CodeLensProvider[],
+    private store: PackageResultsStore,
+  ) {
     this.disposable = vscode.authentication.onDidChangeSessions(this.execute, this)
   }
 
@@ -17,6 +21,8 @@ export class OnGitHubSessionChange {
     }
 
     resetGitHubAuthNotifications()
+    // stored results may hold auth errors (token rejected / rate limited)
+    this.store.clear()
 
     this.codeLensProviders.forEach((provider) => {
       if (provider.isActive()) {

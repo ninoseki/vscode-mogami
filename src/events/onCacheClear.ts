@@ -4,6 +4,7 @@ import { CodeLensProvider } from '@/codeLens/codeLensProvider'
 import { OnClearCacheCommand } from '@/constants'
 import { HoverProvider } from '@/hover/hoverProvider'
 import { clearCache } from '@/package/cache'
+import { PackageResultsStore } from '@/project/packageResultsStore'
 
 export class OnClearCache {
   disposable: vscode.Disposable
@@ -11,7 +12,11 @@ export class OnClearCache {
   codeLensProviders: CodeLensProvider[]
   hoverProviders: HoverProvider[]
 
-  constructor(codeLensProviders: CodeLensProvider[], hoverProviders: HoverProvider[]) {
+  constructor(
+    codeLensProviders: CodeLensProvider[],
+    hoverProviders: HoverProvider[],
+    private store: PackageResultsStore,
+  ) {
     this.codeLensProviders = codeLensProviders
     this.hoverProviders = hoverProviders
 
@@ -20,6 +25,7 @@ export class OnClearCache {
 
   execute(): void {
     clearCache()
+    this.store.clear()
 
     this.codeLensProviders.forEach((provider) => {
       if (provider.isActive()) {

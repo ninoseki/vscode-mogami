@@ -1,8 +1,10 @@
+import { ResultAsync } from 'neverthrow'
 import * as vscode from 'vscode'
 
 import { ExtensionComponent } from '@/extensionComponent'
 import { Logger } from '@/logger'
 import { ProjectParser } from '@/project'
+import { documentKey, PackageResultsStore } from '@/project/packageResultsStore'
 import { ProjectFormatType } from '@/schemas'
 import { Selector } from '@/selector'
 
@@ -24,6 +26,7 @@ export class CodeLensProvider implements vscode.CodeLensProvider, ExtensionCompo
     private projectFormat: ProjectFormatType,
     private concurrency: number,
     private state: CodeLensState,
+    private store: PackageResultsStore,
     public name?: string,
   ) {
     this.configListener = vscode.workspace.onDidChangeConfiguration(() => {
@@ -36,7 +39,7 @@ export class CodeLensProvider implements vscode.CodeLensProvider, ExtensionCompo
     this._onDidChangeCodeLenses.fire()
   }
 
-  private async getProjectParser(): Promise<ProjectParser> {
+  private getProjectParser(): ProjectParser {
     if (this.projectParser) {
       return this.projectParser
     }
@@ -49,25 +52,43 @@ export class CodeLensProvider implements vscode.CodeLensProvider, ExtensionCompo
       return []
     }
 
+    // Start (or join) the document's lookup before any await, so hovers arriving while the state
+    // updates below are in progress share it instead of downloading packages themselves.
+    const lookup = this.state.show.value ? this.lookup(document) : undefined
+
     await this.state.setProviderActive(this.name)
 
-    if (!this.state.show.value) {
+    if (lookup === undefined) {
       return []
     }
-
-    const projectParser = await this.getProjectParser()
 
     await this.state.setProviderBusy()
 
     try {
-      const service = projectParser.parse(document)
-      return await createCodeLenses(document, service, { concurrency: this.concurrency })
-    } catch (err) {
-      Logger.error(`Failed to provide code lenses for ${document.fileName}: ${err}`)
-      return []
+      return await lookup.match(
+        ({ service, results }) => createCodeLenses(document, service, results),
+        (err) => {
+          Logger.error(`Failed to provide code lenses for ${document.fileName}: ${err}`)
+          return []
+        },
+      )
     } finally {
       await this.state.clearProviderBusy()
     }
+  }
+
+  private lookup(document: vscode.TextDocument) {
+    return ResultAsync.fromPromise(this.loadResults(document), (e: unknown) => e)
+  }
+
+  private async loadResults(document: vscode.TextDocument) {
+    const service = this.getProjectParser().parse(document)
+    const results = await this.store.getOrLoad(
+      documentKey(this.projectFormat, document.uri.toString(true)),
+      document.version,
+      () => service.getAllPackageResults({ concurrency: this.concurrency }),
+    )
+    return { service, results }
   }
 
   public isActive(): boolean {
