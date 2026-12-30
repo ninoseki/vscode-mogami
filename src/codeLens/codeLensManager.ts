@@ -3,6 +3,7 @@ import * as vscode from 'vscode'
 import { getConcurrency, getDisabledCodeLensFormats, getEnableCodeLens } from '@/configuration'
 import { DisableCodeLensKey, ExtID, projectFormatToSelector } from '@/constants'
 import { ExtensionComponent } from '@/extensionComponent'
+import { PackageResultsStore } from '@/project/packageResultsStore'
 
 import { CodeLensProvider } from './codeLensProvider'
 import { CodeLensState } from './codeLensState'
@@ -16,7 +17,7 @@ import { OnUpdateDependencyClick } from './events/onUpdateDependencyClick'
 export class CodeLensManager implements ExtensionComponent {
   codeLensProviders: CodeLensProvider[]
 
-  constructor() {
+  constructor(private store: PackageResultsStore) {
     this.codeLensProviders = []
   }
 
@@ -60,7 +61,15 @@ export class CodeLensManager implements ExtensionComponent {
       .filter(([projectFormat]) => !disabled.has(projectFormat))
       .map(([projectFormat, selector]) => {
         const name = `${projectFormat}-CodeLensProvider`
-        return new CodeLensProvider(context, selector, projectFormat, concurrency, state, name)
+        return new CodeLensProvider(
+          context,
+          selector,
+          projectFormat,
+          concurrency,
+          state,
+          this.store,
+          name,
+        )
       })
 
     providers.forEach((provider) => provider.activate(context))

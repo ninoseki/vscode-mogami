@@ -3,13 +3,14 @@ import * as vscode from 'vscode'
 import { getDisabledHoverFormats } from '@/configuration'
 import { DisableHoverKey, ExtID, projectFormatToSelector } from '@/constants'
 import { ExtensionComponent } from '@/extensionComponent'
+import { PackageResultsStore } from '@/project/packageResultsStore'
 
 import { HoverProvider } from './hoverProvider'
 
 export class HoverManager implements ExtensionComponent {
   hoverProviders: HoverProvider[]
 
-  constructor() {
+  constructor(private store: PackageResultsStore) {
     this.hoverProviders = []
   }
 
@@ -32,7 +33,10 @@ export class HoverManager implements ExtensionComponent {
     const disabled = new Set(getDisabledHoverFormats())
     const providers = Array.from(projectFormatToSelector)
       .filter(([projectFormat]) => !disabled.has(projectFormat))
-      .map(([projectFormat, selector]) => new HoverProvider(context, selector, projectFormat))
+      .map(
+        ([projectFormat, selector]) =>
+          new HoverProvider(context, selector, projectFormat, this.store),
+      )
 
     providers.forEach((provider) => provider.activate(context))
     this.hoverProviders.push(...providers)
