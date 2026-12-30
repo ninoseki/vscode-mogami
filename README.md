@@ -85,7 +85,7 @@ Valid format names: `docker-compose`, `dockerfile`, `gemfile`, `gemspec`, `githu
 
 ## Notes
 
-- Mogami uses the GitHub REST API to get release data of GitHub Actions Workflow and Crystal Shards. The API may block you if you don't set a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). You can configure it via `Set GitHub Personal Access Token` command.
+- Mogami uses the GitHub REST API to get release data of GitHub Actions Workflow, pre-commit and Crystal Shards. Anonymous request by default and so The API may block you. Run the `Mogami: Sign in to GitHub` command to authenticate.
 
 ## Alternatives
 
